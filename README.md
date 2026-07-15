@@ -97,6 +97,35 @@ pnpm dev
 Payload auto-creates/migrates tables in dev mode on first run. For production use
 `payload migrate:create` / `payload migrate` instead of dev push.
 
+### Using Supabase as the database (recommended)
+
+Only the **Postgres database** from Supabase is used — Payload provides auth, admin
+panel and the API, so you do NOT need Supabase Auth, RLS policies, or the Supabase
+JS client.
+
+1. Go to [supabase.com](https://supabase.com) → **New project**. Pick a region close
+   to you and set a **Database password** — write it down, you need it in step 3.
+2. When the project is ready, click the green **Connect** button (top of the
+   dashboard) → under **Connection String**, choose **Session pooler**. Copy the URI.
+   It looks like:
+   ```
+   postgresql://postgres.abcdefghijklmnop:[YOUR-PASSWORD]@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
+   ```
+3. In `.env`, set `DATABASE_URI` to that string with `[YOUR-PASSWORD]` replaced by
+   your real database password (no square brackets). If the password contains
+   special characters like `@ : / # ?`, URL-encode them (`@` → `%40`, `#` → `%23`).
+4. Start the app: `pnpm dev`. On first run Payload creates all tables automatically
+   (you'll see them appear in Supabase → Table Editor). Then run `pnpm seed`.
+
+Why Session pooler? It works on IPv4 home/office networks (the "direct connection"
+string is IPv6-only) and supports everything Payload needs, including schema push
+in dev. The **Transaction pooler** (port 6543) is only for serverless deployments —
+if you use it on Vercel later, keep using the session pooler URI for running
+migrations locally.
+
+Optional later: Supabase **Storage** can host uploaded media via its S3-compatible
+endpoint + `@payloadcms/storage-s3` (see Deployment notes).
+
 ### Stripe webhooks (local)
 
 ```bash
