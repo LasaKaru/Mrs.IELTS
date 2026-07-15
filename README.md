@@ -113,6 +113,34 @@ Without `RESEND_API_KEY`, verification emails are **logged to the server console
 copy the `/verify?token=…` link from the terminal in development. Set the key in
 production for real delivery.
 
+## Troubleshooting
+
+### `Error: missing secret key. A secret key is needed to secure Payload.`
+Next.js started without your environment variables. In order:
+
+1. **Create the file.** In the project root:
+   - macOS/Linux: `cp .env.example .env`
+   - Windows (cmd): `copy .env.example .env`  ·  PowerShell: `Copy-Item .env.example .env`
+2. **Set `PAYLOAD_SECRET`** to any long random string. No openssl on Windows? Use:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+3. **Set `DATABASE_URI`** to your real PostgreSQL connection string.
+4. **Check the filename.** It must be exactly `.env` — Windows Notepad silently saves
+   `.env.txt`. In Explorer enable "File name extensions", or run `dir /a` to verify.
+   (`.env.local` also works if you prefer.)
+5. **Restart the dev server.** Env files are read only at startup — Ctrl+C, then
+   `pnpm dev` again.
+
+### `ECONNREFUSED` / `password authentication failed` on startup
+`DATABASE_URI` points at a database that isn't running or has wrong credentials. Start
+Postgres (see the Docker one-liner above) or fix the connection string, then restart.
+
+### Verification email never arrives in development
+Without `RESEND_API_KEY`, emails are printed to the dev-server terminal. Copy the
+`/verify?token=…` link from the console output. Seeded users (`pnpm seed`) are already
+verified and can log in immediately.
+
 ## 3. Security model (read this before extending)
 
 1. **Never trust the client.** Every mutation is a Server Action that (a) validates input

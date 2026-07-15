@@ -22,6 +22,29 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 /**
+ * Fail fast with a HELPFUL message when required env vars are missing.
+ * (Without this, Payload throws a cryptic "missing secret key" from deep
+ * inside getPayload.) Next.js loads `.env` from the project root automatically.
+ */
+const requiredEnv = ['PAYLOAD_SECRET', 'DATABASE_URI'] as const
+const missing = requiredEnv.filter((key) => !process.env[key])
+if (missing.length > 0) {
+  throw new Error(
+    `\n\n❌ Missing required environment variable(s): ${missing.join(', ')}\n\n` +
+      `Fix:\n` +
+      `  1. In the project root, copy the example file:\n` +
+      `       macOS/Linux:  cp .env.example .env\n` +
+      `       Windows:      copy .env.example .env\n` +
+      `  2. Open .env and set:\n` +
+      `       PAYLOAD_SECRET  → any long random string. Generate one with:\n` +
+      `                         node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"\n` +
+      `       DATABASE_URI    → your PostgreSQL connection string\n` +
+      `  3. Make sure the file is named exactly ".env" (Windows Notepad may save ".env.txt").\n` +
+      `  4. Restart the dev server (Ctrl+C, then pnpm dev / npm run dev).\n`,
+  )
+}
+
+/**
  * Payload CMS 3 — installed inside the Next.js app.
  * Provides: collections + RBAC, the /admin panel, REST + Local APIs, hooks.
  */
